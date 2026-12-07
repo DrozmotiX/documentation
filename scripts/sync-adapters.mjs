@@ -5,6 +5,7 @@
 //   node scripts/sync-adapters.mjs            -> aus GitHub (Branch laut adapters.config.json)
 //   node scripts/sync-adapters.mjs --local    -> aus den Nachbar-Ordnern (localPath), z. B. ../ioBroker.wled
 //   ADAPTER_REF_WLED=feature/x node ...       -> anderen Branch/Tag für einen Adapter
+//   "langDirs": { "en": "" } in der Config     -> Sprache aus anderem Unterordner ("" = docs/ selbst)
 //
 // Was beim Kopieren passiert (gleiche Regeln wie bei der Migration, siehe scripts/lib/normalize.mjs):
 //   - Zahlen-Präfixe fallen aus Ordnern/Dateien weg und werden zu `order` im Frontmatter (Sidebar-Reihenfolge)
@@ -127,9 +128,11 @@ for (const a of cfg.adapters) {
     for (const lang of cfg.languages) {
         const dest = path.join(docsRoot, lang === 'en' ? '' : lang, 'adapter', a.id);
         fs.rmSync(dest, { recursive: true, force: true });
-        const langDir = src && path.join(src.dir, lang);
+        // langDirs: Sprache liegt in einem anderen Unterordner von docsDir ("" = docsDir selbst, z. B. flache englische Doku)
+        const sub = a.langDirs?.[lang] ?? lang;
+        const langDir = src && path.join(src.dir, sub);
         if (langDir && fs.existsSync(langDir)) {
-            done[lang] = copyTree(a, langDir, dest, `${a.docsDir}/${lang}`);
+            done[lang] = copyTree(a, langDir, dest, sub ? `${a.docsDir}/${sub}` : a.docsDir);
             console.log(`  ${lang}: ${done[lang]} Seiten (${src.ref}${src.commit ? ` @ ${src.commit}` : ''})`);
         }
     }
