@@ -1,6 +1,9 @@
 {
-  "$comment": "Adapter, deren Doku beim Build aus dem jeweiligen Repo geholt wird (docs/<lang>/). Lokale Adapter-Seiten (ESPHome, Tado, Klipper) liegen direkt unter docs/adapter/.",
-  "languages": ["de", "en"],
+  "$comment": "Adapter, deren Doku beim Build aus dem jeweiligen Repo geholt wird (docs/<lang>/). Lokale Adapter-Seiten (ESPHome, Tado, Klipper) liegen direkt unter docs/adapter/. Liegt die Doku eines Adapters (noch) nicht in docs/<lang>/, ordnet \"langDirs\" Sprachen einem anderen Unterordner zu (\"\" = direkt docs/).",
+  "languages": [
+    "de",
+    "en"
+  ],
   "adapters": [
     {
       "id": "sourceanalytix",
@@ -36,6 +39,33 @@
       "description": {
         "de": "Control your ESP8266/ESP32 with simple yet powerful configuration files created and managed by ESPHome",
         "en": "Control your ESP8266/ESP32 with simple yet powerful configuration files created and managed by ESPHome"
+      }
+    },
+    {
+      "id": "bambulab",
+      "name": "BambuLab",
+      "repo": "DrozmotiX/ioBroker.bambulab",
+      "branch": "main",
+      "docsDir": "docs",
+      "langDirs": {
+        "en": ""
+      },
+      "localPath": "../ioBroker.bambulab",
+      "description": {
+        "de": "Bambu-Lab-3D-Drucker überwachen und steuern",
+        "en": "Monitor and control Bambu Lab 3D printers"
+      }
+    },
+    {
+      "id": "discovergy",
+      "name": "Discovergy",
+      "repo": "DrozmotiX/ioBroker.discovergy",
+      "branch": "main",
+      "docsDir": "docs",
+      "localPath": "../ioBroker.discovergy",
+      "description": {
+        "de": "Messwerte der Discovergy-/inexogy-Zähler in ioBroker synchronisieren",
+        "en": "Synchronize Discovergy/inexogy meter readings to ioBroker"
       }
     }
   ]
