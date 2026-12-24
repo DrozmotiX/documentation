@@ -47,9 +47,6 @@
       "repo": "DrozmotiX/ioBroker.bambulab",
       "branch": "main",
       "docsDir": "docs",
-      "langDirs": {
-        "en": ""
-      },
       "localPath": "../ioBroker.bambulab",
       "description": {
         "de": "Bambu-Lab-3D-Drucker überwachen und steuern",

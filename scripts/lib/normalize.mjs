@@ -32,6 +32,7 @@ const isRelative = url => url && !/^([a-z][a-z0-9+.-]*:|\/\/|\/|#|mailto:)/i.tes
  * gibt er undefined zurück, gilt die normale Umschreibung.
  */
 export function rewriteUrl(url, resolve) {
+    if (url.startsWith('#')) return normalizeHash(url);
     if (!isRelative(url)) return url;
     const custom = resolve?.(url);
     if (custom !== undefined) return custom;
@@ -39,7 +40,20 @@ export function rewriteUrl(url, resolve) {
     let p = normalizeRelPath(m[1]);
     // ".../index.md" -> ".../" damit Links auf Inhaltsseiten sauber aussehen
     p = p.replace(/(^|\/)index\.md$/, '$1') || './';
-    return p + m[2];
+    return p + normalizeHash(m[2]);
+}
+
+/** Anker wie VitePress schreiben: GitHub behält Umlaute (#heizöl), VitePress macht daraus #heizol. */
+function normalizeHash(rest) {
+    const i = rest.indexOf('#');
+    if (i < 0) return rest;
+    let hash = rest.slice(i);
+    try {
+        hash = decodeURIComponent(hash);
+    } catch {
+        // kein gültiges %-Encoding: Anker so lassen
+    }
+    return rest.slice(0, i) + hash.normalize('NFKD').replace(/[\u0300-\u036F]/g, '');
 }
 
 /** Alle Markdown- und HTML-Links/Bilder in einem Dokument umschreiben (Codeblöcke bleiben unberührt). */

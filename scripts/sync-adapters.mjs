@@ -121,6 +121,23 @@ function placeholder(a, lang, otherLangs) {
     );
 }
 
+/** Startseite für eine Sprache ohne README.md: Beschreibung und Liste der vorhandenen Seiten. */
+function startPage(a, lang, dest) {
+    const pages = fs
+        .readdirSync(dest, { withFileTypes: true })
+        .filter(e => e.isFile() && e.name.endsWith('.md') && e.name !== 'index.md')
+        .map(e => {
+            const src = fs.readFileSync(path.join(dest, e.name), 'utf8').replace(/^---[\s\S]*?---/, '');
+            const title = /^#\s+(.+)$/m.exec(src)?.[1]?.trim() ?? e.name.slice(0, -3);
+            return `- [${title}](./${e.name.slice(0, -3)})`;
+        })
+        .sort();
+    return withFrontmatter(
+        `# ${a.name}\n\n${a.description?.[lang] ?? ''}\n\n${pages.join('\n')}\n`,
+        { adapter: a.id, generated: true, editLink: false },
+    );
+}
+
 for (const a of cfg.adapters) {
     console.log(`• ${a.name} (${useLocal ? a.localPath : a.repo})`);
     const src = fetchSource(a);
@@ -134,6 +151,12 @@ for (const a of cfg.adapters) {
         if (langDir && fs.existsSync(langDir)) {
             done[lang] = copyTree(a, langDir, dest, sub ? `${a.docsDir}/${sub}` : a.docsDir);
             console.log(`  ${lang}: ${done[lang]} Seiten (${src.ref}${src.commit ? ` @ ${src.commit}` : ''})`);
+            if (done[lang] && !fs.existsSync(path.join(dest, 'index.md'))) {
+                // Kein README.md auf oberster Ebene (z. B. flache Doku nur mit CLOUD.md): Startseite erzeugen,
+                // sonst fehlt der Adapter-Link im Menü und die Sidebar hat keinen Einstieg.
+                fs.writeFileSync(path.join(dest, 'index.md'), startPage(a, lang, dest));
+                console.log(`  ${lang}: keine README.md, Startseite erzeugt`);
+            }
         }
     }
     for (const lang of cfg.languages) {

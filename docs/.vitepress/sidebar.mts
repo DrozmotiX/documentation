@@ -35,6 +35,8 @@ function itemsFor(dir: string, url: string, depth = 0): DefaultTheme.SidebarItem
     if (e.name.startsWith('.') || e.name === 'img' || e.name === 'public') continue
     const abs = path.join(dir, e.name)
     if (e.isDirectory()) {
+      // Ordner ohne Markdown (z. B. media/ mit Bildern) gehören nicht in die Sidebar
+      if (!hasMarkdown(abs)) continue
       const index = path.join(abs, 'index.md')
       const meta = fs.existsSync(index) ? readPage(index) : { title: e.name, order: 999 }
       entries.push({
@@ -54,6 +56,13 @@ function itemsFor(dir: string, url: string, depth = 0): DefaultTheme.SidebarItem
     .map(({ _o, ...item }) => item)
 }
 
+/** Enthält der Ordner (rekursiv) mindestens eine .md-Datei? */
+function hasMarkdown(dir: string): boolean {
+  return fs.readdirSync(dir, { withFileTypes: true }).some(e =>
+    e.isDirectory() ? hasMarkdown(path.join(dir, e.name)) : e.name.endsWith('.md'),
+  )
+}
+
 /** Ein Abschnitt (z. B. /setup/) als eine Sidebar-Gruppe mit Startseite. */
 function section(lang: string, name: string, collapsedChildren = false): DefaultTheme.SidebarItem[] {
   const base = lang === 'en' ? '' : `${lang}/`
@@ -65,7 +74,13 @@ function section(lang: string, name: string, collapsedChildren = false): Default
   if (name === 'adapter') {
     // Adapter immer unter ihrem Namen und alphabetisch, egal wie die Startseite heißt
     for (const i of items) {
-      const id = i.link!.split('/').filter(Boolean).pop()!
+      // Ordner ohne index.md haben keinen Link: Namen dann so lassen statt abzustürzen
+      // (sync-adapters.mjs legt eigentlich immer eine Startseite an)
+      const id = i.link?.split('/').filter(Boolean).pop()
+      if (!id) {
+        console.warn(`[sidebar] ${lang}/${name}/${i.text}: keine index.md`)
+        continue
+      }
       i.text = adapterName(id, path.join(dir, id, 'index.md'))
     }
     items.sort((a, b) => String(a.text).localeCompare(String(b.text)))
